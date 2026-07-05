@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Maya Greenberg</title>
+    <meta name="description" content="Maya Greenberg — artist working in drawing, mixed media, and performance. Works on paper, sketchbooks, exhibitions, and writings." />
+
+    <!-- Open Graph / social -->
+    <meta property="og:type"        content="website" />
+    <meta property="og:title"       content="Maya Greenberg" />
+    <meta property="og:description" content="Artist working in drawing, mixed media, and performance." />
+    <meta property="og:image"       content="images/horse and name.webp" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="images/name.webp" />
+
+    <!-- Content Security Policy
+         Everything is inline JS/CSS so we need 'unsafe-inline'.
+         No external requests except same-origin assets. -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none';" />
+
+    <link rel="preload" as="image" href="images/horse and name.webp" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --menu-width: 280px;
+        --menu-collapsed: 48px;
+        --pad: 40px;
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #000;
+        color: #fff;
+        overflow-x: hidden;
+        cursor: default;
+      }
+
+      body.menu-active {
+        overflow: hidden;
+      }
+
+      /* ═══════════════════════════════════════
+   INTRO
+   ═══════════════════════════════════════ */
+      .intro-screen {
+        position: fixed;
+        inset: 0;
+        background: #000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        cursor: pointer;
+      }
+
+      .intro-screen .intro-illustration {
+        width: min(90vw, 1400px);
+        max-height: 70vh;
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        opacity: 0;
+        transform: scale(0.95);
+        animation: fadeUp 1.2s ease 0.3s forwards;
+        will-change: transform;
+      }
+
+      .intro-screen .intro-illustration img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      @keyframes fadeUp {
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .intro-screen.hidden {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 1.2s ease;
+      }
+
+      /* ═══════════════════════════════════════
+   SITE NAME
+   ═══════════════════════════════════════ */
+      .site-name {
+        position: fixed;
+        top: var(--pad);
+        left: var(--pad);
+        z-index: 200;
+        opacity: 0;
+        transition: opacity 0.6s ease;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .site-name img {
+        height: 30px;
+        width: auto;
+        display: block;
+      }
+
+      .site-name.visible {
+        opacity: 1;
+      }
+      .site-name:hover {
+        opacity: 0.6;
+      }
+
+      /* ═══════════════════════════════════════
+   SIDEBAR MENU
+   ═══════════════════════════════════════ */
+      .menu-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: var(--menu-width);
+        height: 100vh;
+        background: #000;
+        z-index: 99;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: var(--pad);
+        opacity: 0;
+        transform: translateX(-20px);
+        pointer-events: none;
+        transition: opacity 0.6s ease, transform 0.6s ease,
+          width 0.5s var(--ease-out);
+      }
+
+      .menu-sidebar.visible {
+        opacity: 1;
+        transform: translateX(0);
+        pointer-events: all;
+      }
+
+      .menu-sidebar.collapsed {
+        width: var(--menu-collapsed);
+        overflow: hidden;
+      }
+
+      .menu-sidebar.collapsed .menu-item {
+        opacity: 0;
+        transform: translateX(-10px);
+        pointer-events: none;
+      }
+
+      .menu-sidebar.collapsed:hover {
+        width: var(--menu-width);
+        background: rgba(0, 0, 0, 0.97);
+      }
+
+      .menu-sidebar.collapsed:hover .menu-item {
+        opacity: 1;
+        transform: translateX(0);
+        pointer-events: all;
+        transition-delay: 0.08s;
+      }
+
+      .collapse-indicator {
+        position: absolute;
+        top: 50%;
+        left: 22px;
+        transform: translateY(-50%);
+        width: 2px;
+        height: 36px;
+        background: #333;
+        border-radius: 1px;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+
+      .menu-sidebar.collapsed .collapse-indicator {
+        opacity: 1;
+      }
+      .menu-sidebar.collapsed:hover .collapse-indicator {
+        opacity: 0;
+      }
+
+      /* ═══════════════════════════════════════
+   CENTERED MENU
+   ═══════════════════════════════════════ */
+      .menu-container {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+        transition: opacity 0.6s ease, visibility 0s linear 0s;
+      }
+
+      .menu-container.hidden {
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+      }
+
+      .menu-illustration {
+        width: 80px;
+        height: 70px;
+        margin-bottom: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 0.8s ease, transform 0.8s ease;
+      }
+
+      .menu-illustration img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        filter: brightness(0.9);
+      }
+
+      .menu-container.entered .menu-illustration {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .menu-container .menu-item {
+        text-align: center;
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+      }
+
+      .menu-container.entered .menu-item {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .menu-container .menu-item:nth-child(1) { transition-delay: 0.05s; margin-left: -4px; }
+      .menu-container .menu-item:nth-child(2) { transition-delay: 0.12s; margin-left: 6px; }
+      .menu-container .menu-item:nth-child(3) { transition-delay: 0.19s; margin-left: -2px; }
+      .menu-container .menu-item:nth-child(4) { transition-delay: 0.26s; margin-left: 8px; }
+      .menu-container .menu-item:nth-child(5) { transition-delay: 0.33s; margin-left: -6px; }
+
+      .main-menu {
+        text-align: center;
+      }
+
+      .menu-item {
+        font-size: 28px;
+        padding: 15px 0;
+        margin: 8px 0;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        display: block;
+        color: #fff;
+        letter-spacing: 1px;
+        text-align: left;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+      }
+
+      .menu-item:hover { opacity: 0.6; }
+      .menu-sidebar .menu-item { font-size: 16px; padding: 6px 0; margin: 4px 0; }
+      .menu-sidebar .menu-item.active { opacity: 0.35; }
+
+      /* ═══════════════════════════════════════
+   GALLERY GRID
+   ═══════════════════════════════════════ */
+      .gallery-container {
+        margin-left: var(--menu-width);
+        max-width: calc(100% - var(--menu-width) - 40px);
+        padding: var(--pad) var(--pad) 60px;
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s var(--ease-out);
+      }
+
+      .gallery-container.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 60px 40px;
+      }
+
+      .gallery-item {
+        cursor: pointer;
+        transition: transform 0.3s ease;
+        background: none;
+        border: none;
+        padding: 0;
+        text-align: left;
+        color: inherit;
+        font: inherit;
+        display: block;
+        width: 100%;
+      }
+
+      .gallery-item:hover { transform: scale(1.02); }
+      .gallery-item:focus-visible {
+        outline: 2px solid rgba(255,255,255,0.5);
+        outline-offset: 4px;
+        border-radius: 2px;
+      }
+
+      .gallery-image {
+        width: 100%;
+        aspect-ratio: 3/4;
+        background: #111;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      @keyframes shimmer {
+        0%   { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+      }
+
+      .gallery-image:not(.placeholder):not(.img-loaded) {
+        background: linear-gradient(90deg, #0e0e0e 25%, #1c1c1c 50%, #0e0e0e 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.6s ease infinite;
+      }
+
+      .gallery-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        opacity: 0;
+        transition: opacity 0.5s ease;
+      }
+
+      .gallery-image.img-loaded img { opacity: 1; }
+      .gallery-image.placeholder { font-size: 12px; color: #444; }
+
+      .gallery-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        padding: 0 2px;
+      }
+
+      .gallery-year { color: #666; }
+      .gallery-title-text { color: #999; }
+
+      /* ═══════════════════════════════════════
+   LIGHTBOX
+   ═══════════════════════════════════════ */
+      .detail-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        transition: opacity 0.4s var(--ease-out), visibility 0s linear 0.4s;
+      }
+
+      .detail-lightbox.active {
+        opacity: 1;
+        pointer-events: all;
+        visibility: visible;
+        transition: opacity 0.4s var(--ease-out), visibility 0s linear 0s;
+      }
+
+      .detail-lightbox.active ~ * { pointer-events: none !important; }
+
+      .lightbox-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.82);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+
+      .lightbox-image-wrap {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 50px 80px 90px;
+        pointer-events: none;
+      }
+
+      .lightbox-image-wrap img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        pointer-events: auto;
+        cursor: default;
+        opacity: 0;
+        transform: scale(0.94);
+        transition: opacity 0.45s ease 0.05s, transform 0.5s var(--ease-out) 0.05s;
+        will-change: transform;
+      }
+
+      .detail-lightbox.active .lightbox-image-wrap img { opacity: 1; }
+
+      .lightbox-image-wrap .placeholder-text {
+        color: #444;
+        font-size: 14px;
+        letter-spacing: 1px;
+        pointer-events: none;
+      }
+
+      .lightbox-info {
+        position: absolute;
+        bottom: 28px;
+        left: 40px;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 0.35s ease 0.2s, transform 0.35s ease 0.2s;
+      }
+
+      .detail-lightbox.active .lightbox-info { opacity: 1; transform: translateY(0); }
+
+      .lightbox-info .lb-title { font-size: 18px; font-weight: 300; letter-spacing: 1px; margin-bottom: 2px; }
+      .lightbox-info .lb-year  { font-size: 13px; color: #555; }
+
+      .lightbox-hint {
+        position: absolute;
+        bottom: 32px;
+        right: 40px;
+        font-size: 11px;
+        color: #444;
+        letter-spacing: 2px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.35s ease 0.4s;
+      }
+
+      .detail-lightbox.active .lightbox-hint { opacity: 1; }
+
+      /* ═══════════════════════════════════════
+   SKETCHBOOK OVERLAY
+   ═══════════════════════════════════════ */
+      .sketchbook-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        transition: opacity 0.4s var(--ease-out), visibility 0s linear 0.4s;
+      }
+
+      .sketchbook-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+        visibility: visible;
+        transition: opacity 0.4s var(--ease-out), visibility 0s linear 0s;
+      }
+
+      .sb-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.82);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        cursor: pointer;
+      }
+
+      .sb-image-wrap {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 50px 120px 88px;
+        pointer-events: none;
+      }
+
+      .sb-image {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        pointer-events: auto;
+        cursor: default;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .sb-image.loaded { opacity: 1; }
+
+      .sb-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: rgba(255, 255, 255, 0.22);
+        font-size: 52px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 16px 24px;
+        transition: color 0.2s ease, opacity 0.2s ease;
+        z-index: 2;
+        user-select: none;
+      }
+
+      .sb-arrow:hover { color: rgba(255, 255, 255, 0.7); }
+      .sb-prev { left: 10px; }
+      .sb-next { right: 10px; }
+      .sb-arrow.dim { opacity: 0; pointer-events: none; }
+
+      .sb-info {
+        position: absolute;
+        bottom: 28px;
+        left: 40px;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 0.35s ease 0.2s, transform 0.35s ease 0.2s;
+      }
+
+      .sketchbook-overlay.active .sb-info { opacity: 1; transform: translateY(0); }
+      .sb-title   { font-size: 18px; font-weight: 300; letter-spacing: 1px; margin-bottom: 2px; }
+      .sb-counter { font-size: 13px; color: #555; letter-spacing: 1px; }
+
+      .sb-hint {
+        position: absolute;
+        bottom: 32px;
+        right: 40px;
+        font-size: 11px;
+        color: #444;
+        letter-spacing: 2px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.35s ease 0.4s;
+      }
+
+      .sketchbook-overlay.active .sb-hint { opacity: 1; }
+
+      /* ═══════════════════════════════════════
+   WRITING CARD (gallery thumbnail)
+   ═══════════════════════════════════════ */
+      .writing-card {
+        background: #0e0e0e;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        width: 100%;
+        aspect-ratio: 3/4;
+        display: flex;
+        flex-direction: column;
+        padding: 28px 24px 22px;
+        overflow: hidden;
+      }
+
+      .writing-card-title {
+        font-size: 12px;
+        color: #888;
+        margin-bottom: 18px;
+        letter-spacing: 0.5px;
+        line-height: 1.4;
+        font-weight: 400;
+      }
+
+      .writing-card-preview {
+        font-size: 11px;
+        line-height: 1.75;
+        color: #3a3a3a;
+        white-space: pre-wrap;
+        overflow: hidden;
+        flex: 1;
+      }
+
+      /* ═══════════════════════════════════════
+   WRITING OVERLAY (document plane)
+   ═══════════════════════════════════════ */
+      .writing-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        transition: opacity 0.4s var(--ease-out), visibility 0s linear 0.4s;
+      }
+
+      .writing-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+        visibility: visible;
+        transition: opacity 0.4s var(--ease-out), visibility 0s linear 0s;
+      }
+
+      .writing-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.82);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        cursor: pointer;
+      }
+
+      /* Scrollable wrapper — pointer-events on so the wrap itself can scroll
+         and empty-space clicks are caught here to close */
+      .writing-plane-wrap {
+        position: absolute;
+        inset: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: none;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 64px 40px 80px;
+        cursor: pointer;
+      }
+      .writing-plane-wrap::-webkit-scrollbar { display: none; }
+
+      /* The document plane — fixed px width so text NEVER reflows.
+         CSS zoom scales the whole plane proportionally on smaller viewports,
+         preserving every line break exactly like a physical document. */
+      .writing-plane {
+        background: #111;
+        width: 600px;
+        flex-shrink: 0;
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.07),
+          0 24px 80px rgba(0, 0, 0, 0.7);
+        cursor: default;
+        transform: rotate(-0.4deg) translateY(20px);
+        opacity: 0;
+        transition: opacity 0.45s ease 0.08s, transform 0.5s var(--ease-out) 0.08s;
+      }
+
+      .writing-overlay.active .writing-plane {
+        opacity: 1;
+        transform: rotate(-0.4deg) translateY(0);
+      }
+
+      .writing-plane-inner {
+        padding: 52px 52px 64px;
+      }
+
+      .writing-info {
+        position: absolute;
+        bottom: 28px;
+        left: 40px;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 0.35s ease 0.2s, transform 0.35s ease 0.2s;
+      }
+
+      .writing-overlay.active .writing-info { opacity: 1; transform: translateY(0); }
+      .wi-title { font-size: 18px; font-weight: 300; letter-spacing: 1px; margin-bottom: 2px; }
+      .wi-year  { font-size: 13px; color: #555; letter-spacing: 1px; }
+
+      .wp-body {
+        font-size: 13.5px;
+        line-height: 1.9;
+        white-space: pre-wrap;
+        color: #ccc;
+        font-weight: 300;
+      }
+
+      .writing-hint {
+        position: fixed;
+        bottom: 32px;
+        right: 40px;
+        font-size: 11px;
+        color: #444;
+        letter-spacing: 2px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.35s ease 0.4s;
+      }
+
+      .writing-overlay.active .writing-hint { opacity: 1; }
+
+      /* ═══════════════════════════════════════
+   REDUCED MOTION
+   ═══════════════════════════════════════ */
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+        .intro-screen .intro-illustration,
+        .intro-screen .intro-name {
+          opacity: 1;
+          transform: none;
+          animation: none;
+        }
+        .gallery-container {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+      }
+
+      /* ═══════════════════════════════════════
+   TABLET — 769–1024px
+   ═══════════════════════════════════════ */
+      @media (min-width: 769px) and (max-width: 1024px) {
+        :root { --menu-width: 200px; }
+
+        .gallery-container {
+          padding: var(--pad) 24px 60px;
+        }
+
+        .gallery-grid {
+          gap: 36px 24px;
+        }
+
+        .menu-sidebar .menu-item { font-size: 14px; }
+      }
+
+      /* ═══════════════════════════════════════
+   MOBILE CHROME — glass nav + track
+   ═══════════════════════════════════════ */
+
+      /* Outer wrapper: positions the bar, invisible itself */
+      .mobile-nav {
+        display: none;
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        z-index: 150;
+        justify-content: center;
+        align-items: center;
+        pointer-events: none;
+        transition: transform 0.45s var(--ease-out), opacity 0.45s var(--ease-out);
+      }
+      .mobile-nav.nav-hidden  { transform: translateY(160%); opacity: 0; }
+      .mobile-nav.nav-compact { transform: scale(0.82); opacity: 0.35; }
+
+      /* Inner pill: carries the glass material and morphs on overlay open */
+      .nav-inner {
+        pointer-events: all;
+        position: relative;
+        width: calc(100% - 24px);
+        overflow: hidden;
+        background: rgba(20, 20, 20, 0.5);
+        -webkit-backdrop-filter: blur(20px) saturate(1.6);
+        backdrop-filter: blur(20px) saturate(1.6);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 999px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+        transition: width 0.32s var(--ease-out);
+      }
+      /* Morph: collapse to a 52px close button; raise above overlays (z-index 300) */
+      .mobile-nav.nav-x-mode { z-index: 400; justify-content: flex-end; }
+      .mobile-nav.nav-x-mode .nav-inner { width: 52px; }
+
+      .nav-scroll {
+        display: flex;
+        gap: 4px;
+        padding: 5px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 999px;
+        opacity: 1;
+        transition: opacity 0.14s ease;
+      }
+      .nav-scroll::-webkit-scrollbar { display: none; }
+      .mobile-nav.nav-x-mode .nav-scroll { opacity: 0; pointer-events: none; }
+
+      .nav-pill {
+        flex: 0 0 auto;
+        scroll-snap-align: center;
+        padding: 9px 15px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-family: inherit;
+        white-space: nowrap;
+        color: rgba(255, 255, 255, 0.6);
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        transition: color 0.25s ease, background 0.25s ease;
+      }
+      .nav-pill.active { background: rgba(255, 255, 255, 0.92); color: #111; }
+
+      /* × close button — appears when overlay is open */
+      .nav-close-btn {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 1;
+        color: rgba(255, 255, 255, 0.85);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s ease 0.18s; /* slight delay so × appears after pill bar collapses */
+      }
+      .mobile-nav.nav-x-mode .nav-close-btn { opacity: 1; pointer-events: all; }
+
+      /* During return animation: block all interaction, × vanishes immediately, pills fade in late */
+      .mobile-nav.nav-animating .nav-inner { pointer-events: none; }
+      .mobile-nav.nav-animating .nav-close-btn { transition: opacity 0.1s ease 0s; }
+      .mobile-nav.nav-animating .nav-scroll { transition: opacity 0.15s ease 0.24s; }
+
+      /* Mobile spread drag-track */
+      #mobileTrackWrap {
+        display: none;
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        align-items: center;
+        touch-action: none;
+        cursor: grab;
+      }
+      #mobileTrackWrap:active { cursor: grabbing; }
+      #mobileTrack {
+        display: flex;
+        align-items: center;
+        will-change: transform;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .mobile-slide {
+        flex: 0 0 86vw;
+        height: 74vh;
+        margin: 0 2vw;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mobile-slide img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        display: block;
+        pointer-events: none;
+        -webkit-user-drag: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      .mobile-slide img.loaded { opacity: 1; }
+
+      /* Top status-bar blur — mobile only, fades out downward like Instagram */
+      @media (max-width: 768px) {
+        .mobile-nav { display: flex; }
+
+        :root {
+          --pad: 20px;
+          --menu-width: 100%;
+          --menu-collapsed: 0px;
+        }
+
+        .menu-sidebar { display: none; }
+        .collapse-indicator { display: none; }
+
+        /* Signature mark — bare handwriting, no glass pill */
+        .site-name {
+          top: 12px;
+          left: 18px;
+          background: none;
+          border: none;
+          padding: 0;
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+          mix-blend-mode: difference;
+          z-index: 200;
+        }
+        .site-name img { height: 24px; }
+
+        .gallery-container {
+          margin-left: 0;
+          max-width: 100%;
+          padding: 62px 20px calc(90px + env(safe-area-inset-bottom, 0px));
+        }
+
+        .gallery-grid {
+          grid-template-columns: 1fr;
+          gap: 40px;
+        }
+
+        .lightbox-image-wrap { padding: 50px 20px 80px; }
+        .lightbox-info  { left: 20px; bottom: 18px; }
+        .lightbox-hint  { right: 20px; bottom: 22px; }
+        .sb-image-wrap  { padding: 50px 60px 80px; }
+        .sb-info        { left: 20px; bottom: 18px; }
+        .writing-info   { left: 20px; bottom: 18px; }
+
+        /* Hide desktop-style arrows and keyboard hint on mobile carousel */
+        .sb-arrow { display: none !important; }
+        .sb-hint  { display: none; }
+        .lightbox-hint { display: none; }
+        .writing-hint  { display: none; }
+
+        .menu-illustration { width: 60px; height: 50px; margin-bottom: 30px; }
+        .menu-item { font-size: 22px; }
+
+        .menu-container .menu-item { font-size: 20px; padding: 12px 0; margin: 5px 0; }
+        .menu-container .menu-item:nth-child(1),
+        .menu-container .menu-item:nth-child(2),
+        .menu-container .menu-item:nth-child(3),
+        .menu-container .menu-item:nth-child(4),
+        .menu-container .menu-item:nth-child(5) { margin-left: 0; }
+      }
+    </style>
+  </head>
+  <body tabindex="-1">
+
+    <!-- INTRO -->
+    <div class="intro-screen" id="introScreen">
+      <div class="intro-illustration" id="introIllustration">
+        <img src="images/horse and name.webp" alt="Maya Greenberg" />
+      </div>
+    </div>
+
+    <!-- SITE NAME -->
+    <div class="site-name" id="siteName">
+      <img src="images/name.webp" alt="Maya Greenberg" />
+    </div>
+
+    <!-- SIDEBAR (desktop only) -->
+    <aside class="menu-sidebar" id="menuSidebar">
+      <div class="collapse-indicator"></div>
+      <nav class="main-menu" aria-label="Sections">
+        <div class="menu-item" data-section="works"       onclick="showGallery('works')">Works on Paper</div>
+        <div class="menu-item" data-section="sketchbooks" onclick="showGallery('sketchbooks')">Sketchbooks</div>
+        <div class="menu-item" data-section="mixed"       onclick="showGallery('mixed')">Mixed Media</div>
+        <div class="menu-item" data-section="writings"    onclick="showGallery('writings')">Writings</div>
+        <div class="menu-item" data-section="exhibitions" onclick="showGallery('exhibitions')">Exhibitions / About</div>
+      </nav>
+    </aside>
+
+    <!-- CENTERED MENU -->
+    <div class="menu-container" id="menuContainer">
+      <div class="menu-illustration">
+        <img src="images/intro-illustration.jpg" alt="" onerror="this.parentElement.style.display='none'" />
+      </div>
+      <nav class="main-menu">
+        <div class="menu-item" onclick="showGallery('works')">Works on Paper</div>
+        <div class="menu-item" onclick="showGallery('sketchbooks')">Sketchbooks</div>
+        <div class="menu-item" onclick="showGallery('mixed')">Mixed Media</div>
+        <div class="menu-item" onclick="showGallery('writings')">Writings</div>
+        <div class="menu-item" onclick="showGallery('exhibitions')">Exhibitions / About</div>
+      </nav>
+    </div>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="mobile-nav nav-hidden" id="mobileNav" aria-label="Sections">
+      <div class="nav-inner" id="navInner">
+        <div class="nav-scroll" id="navScroll">
+          <button class="nav-pill" data-section="works"       onclick="showGallery('works')">Works on Paper</button>
+          <button class="nav-pill" data-section="sketchbooks" onclick="showGallery('sketchbooks')">Sketchbooks</button>
+          <button class="nav-pill" data-section="mixed"       onclick="showGallery('mixed')">Mixed Media</button>
+          <button class="nav-pill" data-section="writings"    onclick="showGallery('writings')">Writings</button>
+          <button class="nav-pill" data-section="exhibitions" onclick="showGallery('exhibitions')">Exhibitions / About</button>
+        </div>
+        <button class="nav-close-btn" id="navCloseBtn" aria-label="Close">&#x2715;</button>
+      </div>
+    </nav>
+
+    <!-- GALLERY -->
+    <div class="gallery-container" id="galleryContainer">
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+
+    <!-- LIGHTBOX -->
+    <div class="detail-lightbox" id="detailLightbox" role="dialog" aria-modal="true" aria-label="Artwork detail">
+      <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+      <div class="lightbox-image-wrap" id="lightboxImageWrap"></div>
+      <div class="lightbox-info" id="lightboxInfo">
+        <div class="lb-title" id="lbTitle"></div>
+        <div class="lb-year"  id="lbYear"></div>
+      </div>
+      <div class="lightbox-hint">click anywhere to close</div>
+    </div>
+
+    <!-- WRITING OVERLAY -->
+    <div class="writing-overlay" id="writingOverlay" role="dialog" aria-modal="true" aria-label="Writing">
+      <div class="writing-backdrop" id="writingBackdrop"></div>
+      <div class="writing-plane-wrap">
+        <div class="writing-plane" id="writingPlane">
+          <div class="writing-plane-inner">
+            <div class="wp-body" id="wpBody"></div>
+          </div>
+        </div>
+      </div>
+      <div class="writing-info">
+        <div class="wi-title" id="wiTitle"></div>
+        <div class="wi-year"  id="wiYear"></div>
+      </div>
+      <div class="writing-hint">click outside to close</div>
+    </div>
+
+    <!-- SKETCHBOOK OVERLAY -->
+    <div class="sketchbook-overlay" id="sketchbookOverlay" role="dialog" aria-modal="true" aria-label="Sketchbook">
+      <div class="sb-backdrop" id="sbBackdrop"></div>
+      <!-- Desktop: single image + parallax -->
+      <div class="sb-image-wrap" id="sbImageWrap">
+        <img class="sb-image" id="sbImage" src="" alt="" />
+      </div>
+      <!-- Mobile: drag-track with peek -->
+      <div id="mobileTrackWrap">
+        <div id="mobileTrack"></div>
+      </div>
+      <button class="sb-arrow sb-prev dim" id="sbPrev">&#8249;</button>
+      <button class="sb-arrow sb-next" id="sbNext">&#8250;</button>
+      <div class="sb-info">
+        <div class="sb-title"   id="sbTitle"></div>
+        <div class="sb-counter" id="sbCounter"></div>
+      </div>
+      <div class="sb-hint">esc to close · ← → to navigate</div>
+    </div>
+
+    <script>
+      /* ═══════════════════════════════════════ DATA */
+      const galleryData = {
+        sketchbooks: [
+          {
+            title: "Sketchbook 1", year: "2020",
+            cover: "images/sketchbooks/Sketchbook1/cover/BookCover.webp",
+            spreads: [
+              "images/sketchbooks/Sketchbook1/sketchbook1_1.webp",
+              "images/sketchbooks/Sketchbook1/sketchbook1_2.webp",
+              "images/sketchbooks/Sketchbook1/sketchbook1_3.webp",
+              "images/sketchbooks/Sketchbook1/sketchbook1_4.webp",
+              "images/sketchbooks/Sketchbook1/sketchbook1_5.webp",
+              "images/sketchbooks/Sketchbook1/sketchbook1_6.webp",
+              "images/sketchbooks/Sketchbook1/sketchbook1_7.webp",
+              "images/sketchbooks/Sketchbook1/sketchbook1_8.webp",
+              "images/sketchbooks/Sketchbook1/sketchbook1_9.webp",
+              "images/sketchbooks/Sketchbook1/sketchbook1_10.webp",
+              "images/sketchbooks/Sketchbook1/sketchbook1_11.webp",
+              "images/sketchbooks/Sketchbook1/sketchbook1_12.webp",
+            ],
+          },
+          {
+            title: "Sketchbook 2", year: "2024",
+            cover: "images/sketchbooks/Sketchbook2/cover/mayaSketch7517 2.webp",
+            spreads: [
+              "images/sketchbooks/Sketchbook2/mayaSketch7510 1.webp",
+              "images/sketchbooks/Sketchbook2/mayaSketch7511 1.webp",
+              "images/sketchbooks/Sketchbook2/mayaSketch7512 2.webp",
+              "images/sketchbooks/Sketchbook2/mayaSketch7513 1.webp",
+              "images/sketchbooks/Sketchbook2/mayaSketch7514 1.webp",
+              "images/sketchbooks/Sketchbook2/mayaSketch7515 1.webp",
+              "images/sketchbooks/Sketchbook2/mayaSketch7516 1.webp",
+            ],
+          },
+          {
+            title: "Sketchbook 3", year: "2023",
+            cover: "images/sketchbooks/Sketchbook3/cover/mayaSketch7500 2.webp",
+            spreads: [
+              "images/sketchbooks/Sketchbook3/mayaSketch7489 1.webp",
+              "images/sketchbooks/Sketchbook3/mayaSketch7490 1.webp",
+              "images/sketchbooks/Sketchbook3/mayaSketch7491 1.webp",
+              "images/sketchbooks/Sketchbook3/mayaSketch7492 1.webp",
+              "images/sketchbooks/Sketchbook3/mayaSketch7493 1.webp",
+              "images/sketchbooks/Sketchbook3/mayaSketch7494 1.webp",
+              "images/sketchbooks/Sketchbook3/maya sketch no backgrounf 1.webp",
+            ],
+          },
+          {
+            title: "Sketchbook 4", year: "2017",
+            cover: "images/sketchbooks/Sketchbook4/cover/July 2017 - Jan 2018cover 2.webp",
+            spreads: [
+              "images/sketchbooks/Sketchbook4/mayaSketch7501 1.webp",
+              "images/sketchbooks/Sketchbook4/mayaSketch7502 1.webp",
+              "images/sketchbooks/Sketchbook4/mayaSketch7503 1.webp",
+              "images/sketchbooks/Sketchbook4/mayaSketch7504 1.webp",
+              "images/sketchbooks/Sketchbook4/mayaSketch7505 1.webp",
+              "images/sketchbooks/Sketchbook4/mayaSketch7507 1.webp",
+              "images/sketchbooks/Sketchbook4/mayaSketch7508 1.webp",
+            ],
+          },
+          {
+            title: "Sketchbook 5", year: "2023",
+            cover: "images/sketchbooks/Sketchbook5/mayaSketch7518 1.webp",
+            spreads: [
+              "images/sketchbooks/Sketchbook5/mayaSketch7518 1.webp",
+              "images/sketchbooks/Sketchbook5/mayaSketch7519 1.webp",
+              "images/sketchbooks/Sketchbook5/mayaSketch7520 1.webp",
+              "images/sketchbooks/Sketchbook5/mayaSketch7521 1.webp",
+              "images/sketchbooks/Sketchbook5/mayaSketch7523 1.webp",
+              "images/sketchbooks/Sketchbook5/mayaSketch7525 1.webp",
+              "images/sketchbooks/Sketchbook5/mayaSketch7526 1.webp",
+            ],
+          },
+        ],
+
+        works: [
+          { title: "body builder 4 otto",      year: "2024", image: "images/works/bodybuilderOtto.webp" },
+          { title: "flag burning",             year: "2024", image: "images/works/flagBurning.webp" },
+          { title: "gentle drawing for hannah",year: "2023", image: "images/works/gentleDrawingForHannah.webp" },
+          { title: "img20211005_16224474",      year: "2023", image: "images/works/img20211005_16224474.webp" },
+          { title: "ivy drawing",              year: "2023", image: "images/works/ivyDrawing.webp" },
+          { title: "lady for steve",           year: "2023", image: "images/works/ladyForSteve.webp" },
+          { title: "portrait 2020",            year: "2020", image: "images/works/portrait.webp" },
+          { title: "spring breakers 1",        year: "2023", image: "images/works/springbreakers.webp" },
+          { title: "valentines 2022",          year: "2022", image: "images/works/valentines.webp" },
+        ],
+
+        mixed: [
+          {
+            title: "Blessed Be",
+            year: null,
+            cover: "images/mixed media/BLESSED BE/Blessed Be.webp",
+            spreads: [
+              "images/mixed media/BLESSED BE/Blessed Be.webp",
+              "images/mixed media/BLESSED BE/Blessed Be copy.webp",
+              "images/mixed media/BLESSED BE/blessed be detail.webp",
+              "images/mixed media/BLESSED BE/blessed be detail1.webp",
+            ],
+          },
+          {
+            title: "Alice in the Small House",
+            year: null,
+            image: "images/mixed media/PERFORMANCE/ALICE IN THE SMALL HOUSE.webp",
+          },
+          {
+            title: "Maya Looks Like",
+            year: null,
+            image: "images/mixed media/mayalookslike.webp",
+          },
+          {
+            title: "My Face",
+            year: null,
+            image: "images/mixed media/myface.webp",
+          },
+        ],
+
+        writings: [
+          {
+            title: "Zoning Out in Ceramics",
+            year: "2021",
+            type: "writing",
+            mono: false,
+            docWidth: 800,
+            text: `Zoning Out in Ceramics
+
+JAMES DEAN
+MOTORCYCLES
+
+AND CLAY THAT MOVES LIKE BODIES
+AND BODIES THAT MOVE LIKE CLAY
+MAKING       BOWLS        TODAY
+THE MUCK TURNS
+                                TO MOUND
+                                                     TURNS TO
+
+A MOUND WITH A HOLE
+                                          THEN A DEEP WELL
+                                                                               THEN A
+                                                                                             THEN A
+
+
+WE ARE MAKING MUGS TODAY
+                        BRITNEY
+                        EXITING THE SALON WITH FRESHLY SHAVED HEAD
+ON THE WHEEL I AM OPENING A MOUND
+                       SHE LOOKED GOOD SMOOTH HEADED
+OF CLAY WITH TWO FINGERS
+                                            WHO ARE YOU WHEN NO ONE IS LOOKING
+WITH PATIENCE AND PERSISTENCE
+                                                               SOMEONE SAID "UNKNOWABLE"
+I WILL WAIT FOR IT TO TAKE SHAPE
+                                                                          UMBRELLA TO THE WINDSHIELD
+WAIT FOR IT TO ALLOW ITSELF TO BE CONQUERED.`,
+          },
+          {
+            title: "Statement for Ruby Joy Baron Thesis Show",
+            year: "2022",
+            type: "writing",
+            center: true,
+            preview: `There's a movie called Lars and the Real Girl.
+In this movie there's a very small scene in which a character is given fake flowers.
+"Those are nice, huh? And they're not real, so they'll last forever."`,
+            text: `There's a movie called Lars and the Real Girl.
+In this movie there's a very small scene in which a character is given fake flowers.
+"Those are nice, huh? And they're not real, so they'll last forever."
+
+There is earnestness in overvaluing preservation,
+in accepting something 'fake' when it means offering longevity.
+And there is something special about keeping,
+about sticking with something, being in it for the long haul.
+
+It is beautiful! It is heart wrenching! It is hard!
+
+There are skills in making good relationships,
+skills that take time and intention to hone.
+Much like learning piano, there is a vital acceptance of failure
+there is embarrassment with making mistakes…with not being as good as you'd like to be.
+but! allowing yourself to keep at it makes you better.
+A hand gets to know the notes on a keyboard…you remember to call me back.
+
+You braid my hair…i run you a bath
+You say what you want and I remember…i do something embarrassing and you pretend to forget
+You say the wrong thing…i say the wrong thing
+We both say the wrong thing but slowly make our way to the right things
+
+throughout this we are experiencing something together
+(a roadtrip, a shared bev, a great set)
+
+that is so good it belongs in a snowglobe, behind plexiglass, on a pedestal.
+So good it ought to be adorned with ribbons and stars with bits and bobs aplenty.
+In a way that is only complete by two sides the same
+'I'll be your mirrorrrrrrrr' style
+A star only a star with symmetrical points.
+
+
+I'd argue the best art is made with the intention of holding a good thing still,
+
+To make the mistakes worth it.
+
+
+I tell you forever not because it was perfect but because i want it to last.`,
+          },
+          {
+            title: "Poems for Dane",
+            year: "2022",
+            type: "writing",
+            preview: `and dinah washington sings
+this bitter earth
+
+once more
+I'm in the front row
+wondering`,
+            text: `These are two poems from a larger collection, edited and printed in a small batch of handmade books created by Dane Cohen in 2022.
+
+
+and dinah washington sings
+this bitter earth
+
+once more
+I'm in the front row
+wondering
+how differently you treat something
+
+once you know it is bitter
+my hands turn silver
+picking glass out of my friend's backyard
+but she plants
+and things bloom
+
+—----------------------------------
+
+love u more than pieter the elder
+
+love u more than andrew wyeth loved helga
+
+love u like god loved a creation like he
+
+loved adam and eve
+
+like i love pencil and paper making
+
+something i could never touch or feel
+
+like fuuuuck the way u see is better
+
+than the way i imagine
+
+love u like the best remix the best artist
+
+love u like the first thing i love and
+
+that's drawing around my stickers for context`,
+          },
+        ],
+
+        exhibitions: [
+          {
+            title: "To Dwell",
+            year: "2024",
+            cover: "images/exhibitions/ToDwell/1.webp",
+            spreads: [
+              "images/exhibitions/ToDwell/1.webp",
+              "images/exhibitions/ToDwell/2.webp",
+              "images/exhibitions/ToDwell/3.webp",
+              "images/exhibitions/ToDwell/4.webp",
+              "images/exhibitions/ToDwell/5.webp",
+              "images/exhibitions/ToDwell/6.webp",
+              "images/exhibitions/ToDwell/7.webp",
+              "images/exhibitions/ToDwell/8.webp",
+              "images/exhibitions/ToDwell/9.webp",
+              "images/exhibitions/ToDwell/10.webp",
+              "images/exhibitions/ToDwell/11.webp",
+              "images/exhibitions/ToDwell/12.webp",
+              "images/exhibitions/ToDwell/13.webp",
+              "images/exhibitions/ToDwell/14.webp",
+              "images/exhibitions/ToDwell/15.webp",
+              "images/exhibitions/ToDwell/16.webp",
+              "images/exhibitions/ToDwell/17.webp",
+              "images/exhibitions/ToDwell/18.webp",
+              "images/exhibitions/ToDwell/19.webp",
+            ],
+          },
+          {
+            title: "A Different World is Possible",
+            year: "2023",
+            cover: "images/exhibitions/UN show/NestHub_Maya_2023_ADifferentWorldIsPossible.webp",
+            spreads: [
+              "images/exhibitions/UN show/NestHub_Maya_2023_ADifferentWorldIsPossible.webp",
+              "images/exhibitions/UN show/NestHub_309.webp",
+            ],
+          },
+          {
+            title: "Lux Purse Show",
+            year: "2023",
+            cover: "images/exhibitions/lux purse show by charm school projects 2023/lux charm school projects show.webp",
+            spreads: [
+              "images/exhibitions/lux purse show by charm school projects 2023/lux charm school projects show.webp",
+              "images/exhibitions/lux purse show by charm school projects 2023/lux-upload-24.webp",
+            ],
+          },
+        ],
+      };
+
+      /* ═══════════════════════════════════════ STATE */
+      let currentSection   = "";
+      let currentItemIndex = -1;
+      let currentItems     = [];
+      let lightboxOpen     = false;
+      let spreadsOpen      = false;
+      let rotationEnabled  = true;
+      let _lbAngle         = 0;
+      let _lastFocus       = null;
+      const reduceMotion   = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ═══════════════════════════════════════ PARALLAX */
+      const mouse = { nx: 0, ny: 0 };
+      const pLerp = { x: 0, y: 0 };
+      let parallaxActive = false;
+      const P_TILT = 2.5;
+      const P_EASE = 0.075;
+
+      document.addEventListener("mousemove", (e) => {
+        mouse.nx = e.clientX / window.innerWidth  - 0.5;
+        mouse.ny = e.clientY / window.innerHeight - 0.5;
+      });
+
+      function tickParallax() {
+        if (!parallaxActive) return;
+        requestAnimationFrame(tickParallax);
+        pLerp.x += (mouse.nx * P_TILT - pLerp.x) * P_EASE;
+        pLerp.y += (mouse.ny * P_TILT - pLerp.y) * P_EASE;
+        const rx = pLerp.x.toFixed(3);
+        const ry = (-pLerp.y).toFixed(3);
+        if (lightboxOpen) {
+          const img = document.querySelector("#lightboxImageWrap img");
+          if (img) img.style.transform =
+            `perspective(900px) rotate(${_lbAngle}deg) rotateY(${rx}deg) rotateX(${ry}deg)`;
+        }
+        if (spreadsOpen) {
+          const img = document.getElementById("sbImage");
+          if (img) img.style.transform =
+            `perspective(1000px) rotateY(${rx}deg) rotateX(${ry}deg)`;
+        }
+      }
+
+      function startParallax() {
+        if (reduceMotion) return;
+        pLerp.x = 0; pLerp.y = 0;
+        if (!parallaxActive) { parallaxActive = true; tickParallax(); }
+      }
+
+      function stopParallax() {
+        parallaxActive = false;
+        pLerp.x = 0; pLerp.y = 0;
+        const lbImg = document.querySelector("#lightboxImageWrap img");
+        if (lbImg) lbImg.style.transform = "";
+        const sbImg = document.getElementById("sbImage");
+        if (sbImg) sbImg.style.transform = "";
+      }
+
+      /* ═══════════════════════════════════════ INTRO */
+      const introEl       = document.getElementById("introScreen");
+      const menuContainer = document.getElementById("menuContainer");
+
+      function dismissIntro() {
+        introEl.classList.add("hidden");
+        document.body.classList.add("menu-active");
+        setTimeout(() => menuContainer.classList.add("entered"), 400);
+      }
+
+      const introDismissTimer = setTimeout(dismissIntro, 3500);
+      introEl.addEventListener("click", () => {
+        clearTimeout(introDismissTimer);
+        dismissIntro();
+      });
+
+      /* ═══════════════════════════════════════ SITE NAME → HOME */
+      document.getElementById("siteName").addEventListener("click", () => {
+        if (lightboxOpen) closeLightbox();
+        if (spreadsOpen)  closeSpreads();
+        if (writingOpen)  closeWriting();
+        currentSection = "";
+        document.body.classList.add("menu-active");
+        menuContainer.classList.remove("hidden");
+        menuContainer.classList.remove("entered");
+        setTimeout(() => menuContainer.classList.add("entered"), 50);
+        document.getElementById("menuSidebar").classList.remove("visible", "collapsed");
+        document.getElementById("siteName").classList.remove("visible");
+        document.getElementById("galleryContainer").classList.remove("visible");
+        document.getElementById("mobileNav").classList.add("nav-hidden");
+      });
+
+      /* ═══════════════════════════════════════ GALLERY */
+      function showGallery(section) {
+        if (lightboxOpen) closeLightbox();
+        if (spreadsOpen)  closeSpreads();
+        currentSection   = section;
+        currentItemIndex = -1;
+        document.body.classList.remove("menu-active");
+
+        menuContainer.classList.add("hidden");
+        const sidebar = document.getElementById("menuSidebar");
+        sidebar.classList.add("visible");
+        sidebar.classList.remove("collapsed");
+        document.getElementById("siteName").classList.add("visible");
+
+        document.querySelectorAll(".menu-sidebar .menu-item").forEach((item) => {
+          item.classList.toggle("active", item.dataset.section === section);
+        });
+        const mobileNav = document.getElementById("mobileNav");
+        document.querySelectorAll(".nav-pill").forEach((pill) => {
+          pill.classList.toggle("active", pill.dataset.section === section);
+        });
+        mobileNav.classList.remove("nav-hidden");
+        const activePill = mobileNav.querySelector(".nav-pill.active");
+        if (activePill) activePill.scrollIntoView({ inline: "center", behavior: "smooth", block: "nearest" });
+        updateNavFade();
+
+
+        const gc = document.getElementById("galleryContainer");
+        const gg = document.getElementById("galleryGrid");
+        gc.classList.remove("visible");
+        gg.innerHTML = "";
+
+        const items = galleryData[section] || [];
+        currentItems = items;
+
+        items.forEach((item, index) => {
+          const el = document.createElement("button");
+          el.className = "gallery-item";
+          el.type = "button";
+          el.setAttribute("aria-label", item.title + (item.year ? ", " + item.year : ""));
+          el.onclick = () => openDetail(index);
+
+          let imgContainer;
+
+          if (item.type === "writing") {
+            imgContainer = document.createElement("div");
+            imgContainer.className = "writing-card";
+            const cardTitle = document.createElement("div");
+            cardTitle.className = "writing-card-title";
+            cardTitle.textContent = item.title;
+            const cardPreview = document.createElement("div");
+            cardPreview.className = "writing-card-preview";
+            cardPreview.textContent = item.text || "";
+            if (item.mono) {
+              cardPreview.style.fontFamily = "'Courier New', Courier, monospace";
+              cardPreview.style.fontSize   = "9px";
+            }
+            if (item.center) {
+              imgContainer.style.textAlign = "center";
+            }
+            imgContainer.appendChild(cardTitle);
+            imgContainer.appendChild(cardPreview);
+          } else {
+            const thumbSrc = item.cover || item.image;
+            imgContainer = document.createElement("div");
+            imgContainer.className = "gallery-image" + (!thumbSrc ? " placeholder" : "");
+
+            if (thumbSrc) {
+              const img   = document.createElement("img");
+              img.alt     = item.title;
+              img.loading = "lazy";
+              img.decoding = "async";
+              img.onload  = () => imgContainer.classList.add("img-loaded");
+              img.onerror = () => {
+                const span = document.createElement("span");
+                span.textContent = "[" + item.title + "]";
+                imgContainer.innerHTML = "";
+                imgContainer.appendChild(span);
+                imgContainer.classList.add("placeholder");
+              };
+              img.src = thumbSrc;
+              if (img.complete && img.naturalWidth > 0) imgContainer.classList.add("img-loaded");
+              imgContainer.appendChild(img);
+            } else {
+              const span = document.createElement("span");
+              span.textContent = "[" + item.title + "]";
+              imgContainer.appendChild(span);
+            }
+          }
+
+          const meta = document.createElement("div");
+          meta.className = "gallery-meta";
+          if (item.year) {
+            const yearSpan = document.createElement("span");
+            yearSpan.className = "gallery-year";
+            yearSpan.textContent = item.year;
+            meta.appendChild(yearSpan);
+          }
+          const titleSpan = document.createElement("span");
+          titleSpan.className = "gallery-title-text";
+          titleSpan.textContent = item.title;
+          meta.appendChild(titleSpan);
+
+          el.appendChild(imgContainer);
+          el.appendChild(meta);
+          gg.appendChild(el);
+        });
+
+        window.scrollTo(0, 0);
+        setTimeout(() => gc.classList.add("visible"), 80);
+      }
+
+      /* ═══════════════════════════════════════ DETAIL ROUTER */
+      function openDetail(index) {
+        currentItemIndex = index;
+        const item = currentItems[index];
+        if (item.type === "writing") {
+          openWriting(index);
+        } else if (item.spreads) {
+          openSpreads(index);
+        } else {
+          openLightbox(index);
+        }
+      }
+
+      /* ═══════════════════════════════════════ WRITING */
+      let writingOpen = false;
+
+      function updatePlaneZoom() {
+        const plane = document.getElementById("writingPlane");
+        if (!plane) return;
+        const planeWidth = parseFloat(plane.style.width) || 600;
+        const margin = window.innerWidth < 600 ? 32 : 80;
+        const zoom = Math.min(1, (window.innerWidth - margin) / planeWidth);
+        plane.style.zoom = zoom;
+      }
+
+      function openWriting(index) {
+        _lastFocus = document.activeElement;
+        const item = currentItems[index];
+        const plane = document.getElementById("writingPlane");
+        const bodyEl = document.getElementById("wpBody");
+
+        document.getElementById("wiTitle").textContent = item.title;
+        document.getElementById("wiYear").textContent  = item.year;
+        bodyEl.textContent = item.text || "";
+
+        plane.style.width = (item.docWidth || 600) + "px";
+
+        if (item.mono) {
+          bodyEl.style.fontFamily = "'Courier New', Courier, monospace";
+          bodyEl.style.fontSize   = "11px";
+          bodyEl.style.lineHeight = "1.8";
+          bodyEl.style.tabSize    = "8";
+        } else {
+          bodyEl.style.fontFamily = "";
+          bodyEl.style.fontSize   = "";
+          bodyEl.style.lineHeight = "";
+          bodyEl.style.tabSize    = "";
+        }
+        document.querySelector(".writing-plane-inner").style.textAlign = item.center ? "center" : "";
+
+        document.querySelector(".writing-plane-wrap").scrollTop = 0;
+        document.getElementById("menuSidebar").classList.add("collapsed");
+        updatePlaneZoom();
+        document.getElementById("writingOverlay").classList.add("active");
+        writingOpen = true;
+        lockScroll();
+      }
+
+      function closeWriting() {
+        document.getElementById("writingOverlay").classList.remove("active");
+        document.getElementById("menuSidebar").classList.remove("collapsed");
+        writingOpen = false;
+        unlockScroll();
+        if (_lastFocus) { _lastFocus.focus(); _lastFocus = null; }
+      }
+
+      // Close when clicking backdrop or empty space in the wrap (outside the plane)
+      document.getElementById("writingBackdrop").addEventListener("click", closeWriting);
+      document.querySelector(".writing-plane-wrap").addEventListener("click", (e) => {
+        if (!e.target.closest(".writing-plane")) closeWriting();
+      });
+
+      window.addEventListener("resize", () => { if (writingOpen) updatePlaneZoom(); });
+
+      /* ═══════════════════════════════════════ LIGHTBOX */
+      function openLightbox(index) {
+        _lastFocus = document.activeElement;
+        const item = currentItems[index];
+        const lb   = document.getElementById("detailLightbox");
+        const wrap = document.getElementById("lightboxImageWrap");
+
+        _lbAngle = rotationEnabled ? parseFloat((Math.random() * 2.4 - 1.2).toFixed(2)) : 0;
+        const src = item.image;
+
+        wrap.innerHTML = "";
+        if (src) {
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = item.title;
+          img.style.transform = `scale(0.94) rotate(${_lbAngle}deg)`;
+          img.onerror = () => {
+            const span = document.createElement("span");
+            span.className = "placeholder-text";
+            span.textContent = "[" + item.title + "]";
+            img.replaceWith(span);
+          };
+          wrap.appendChild(img);
+        } else {
+          const span = document.createElement("span");
+          span.className = "placeholder-text";
+          span.textContent = "[" + item.title + "]";
+          wrap.appendChild(span);
+        }
+
+        document.getElementById("lbTitle").textContent = item.title;
+        document.getElementById("lbYear").textContent  = item.year;
+        document.getElementById("menuSidebar").classList.add("collapsed");
+
+        lb.classList.add("active");
+        lightboxOpen = true;
+        lockScroll();
+        setTimeout(() => {
+          const img = document.querySelector("#lightboxImageWrap img");
+          if (img) img.style.transition = "opacity 0.45s ease 0.05s";
+          startParallax();
+        }, 120);
+      }
+
+      function closeLightbox() {
+        stopParallax();
+        document.getElementById("detailLightbox").classList.remove("active");
+        document.getElementById("menuSidebar").classList.remove("collapsed");
+        lightboxOpen = false;
+        if (!spreadsOpen) unlockScroll();
+        if (_lastFocus) { _lastFocus.focus(); _lastFocus = null; }
+      }
+
+      document.getElementById("detailLightbox").addEventListener("click", closeLightbox);
+      document.querySelector("#lightboxImageWrap").addEventListener("click", (e) => {
+        if (e.target.tagName === "IMG") e.stopPropagation();
+      });
+
+      /* ═══════════════════════════════════════ SKETCHBOOK */
+      let sbItems = [];
+      let sbIndex = 0;
+
+      function isMobile() { return window.innerWidth <= 768; }
+
+      /* ── Mobile drag-track state ── */
+      let _mtIdx = 0, _mtTX = 0, _mtSlideW = 0;
+      let _mtDragging = false, _mtStartX = 0, _mtStartTX = 0;
+
+      function buildMobileTrack() {
+        const track = document.getElementById("mobileTrack");
+        track.innerHTML = "";
+        sbItems.forEach((src, i) => {
+          const slide = document.createElement("div");
+          slide.className = "mobile-slide";
+          const img = document.createElement("img");
+          img.alt = document.getElementById("sbTitle").textContent + " — " + (i + 1);
+          img.draggable = false;
+          img.onload = () => img.classList.add("loaded");
+          img.src = src;
+          if (img.complete && img.naturalWidth > 0) img.classList.add("loaded");
+          slide.appendChild(img);
+          track.appendChild(slide);
+        });
+      }
+
+      function measureMobile() {
+        const slide = document.getElementById("mobileTrack").querySelector(".mobile-slide");
+        if (!slide) return;
+        _mtSlideW = slide.getBoundingClientRect().width + window.innerWidth * 0.04;
+      }
+
+      function centerMobile(i, animate) {
+        if (animate === undefined) animate = true;
+        _mtIdx = Math.max(0, Math.min(sbItems.length - 1, i));
+        sbIndex = _mtIdx;
+        const slideCSS = window.innerWidth * 0.86;
+        const offset = (window.innerWidth - slideCSS) / 2;
+        _mtTX = offset - _mtIdx * _mtSlideW;
+        const track = document.getElementById("mobileTrack");
+        track.style.transition = (animate && !reduceMotion)
+          ? "transform 0.4s cubic-bezier(0.16,1,0.3,1)" : "none";
+        track.style.transform = `translateX(${_mtTX}px)`;
+        document.getElementById("sbCounter").textContent = `${_mtIdx + 1} / ${sbItems.length}`;
+        [_mtIdx - 1, _mtIdx + 1].forEach((j) => {
+          if (j >= 0 && j < sbItems.length) { new Image().src = sbItems[j]; }
+        });
+      }
+
+      function openSpreads(bookIndex) {
+        _lastFocus = document.activeElement;
+        currentItemIndex = bookIndex;
+        const book = currentItems[bookIndex];
+        sbItems = book.spreads || [];
+        document.getElementById("sbTitle").textContent = book.title;
+        document.getElementById("menuSidebar").classList.add("collapsed");
+        sbIndex = 0;
+
+        if (isMobile()) {
+          document.getElementById("sbImageWrap").style.display = "none";
+          document.getElementById("mobileTrackWrap").style.display = "flex";
+          buildMobileTrack();
+          requestAnimationFrame(() => { measureMobile(); centerMobile(0, false); });
+        } else {
+          document.getElementById("sbImageWrap").style.display = "";
+          document.getElementById("mobileTrackWrap").style.display = "none";
+          loadSbPage(0);
+          setTimeout(startParallax, 120);
+        }
+
+        document.getElementById("sketchbookOverlay").classList.add("active");
+        spreadsOpen = true;
+        lockScroll();
+      }
+
+      function loadSbPage(index) {
+        sbIndex = index;
+        const img = document.getElementById("sbImage");
+        img.classList.remove("loaded");
+        img.src = sbItems[index];
+        img.alt = document.getElementById("sbTitle").textContent + " — " + (index + 1);
+        if (img.complete && img.naturalWidth > 0) {
+          img.classList.add("loaded");
+        } else {
+          img.onload = () => img.classList.add("loaded");
+        }
+        document.getElementById("sbCounter").textContent = `${index + 1} / ${sbItems.length}`;
+        document.getElementById("sbPrev").classList.toggle("dim", index === 0);
+        document.getElementById("sbNext").classList.toggle("dim", index === sbItems.length - 1);
+        [index - 1, index + 1].forEach((i) => {
+          if (i >= 0 && i < sbItems.length) { new Image().src = sbItems[i]; }
+        });
+      }
+
+      function closeSpreads() {
+        stopParallax();
+        document.getElementById("sketchbookOverlay").classList.remove("active");
+        document.getElementById("menuSidebar").classList.remove("collapsed");
+        document.getElementById("mobileTrackWrap").style.display = "none";
+        document.getElementById("sbImageWrap").style.display = "";
+        spreadsOpen = false;
+        unlockScroll();
+        if (_lastFocus) { _lastFocus.focus(); _lastFocus = null; }
+      }
+
+      /* Mobile track pointer drag */
+      const mobileTrackWrap = document.getElementById("mobileTrackWrap");
+      mobileTrackWrap.addEventListener("pointerdown", (e) => {
+        _mtDragging = true;
+        _mtStartX = e.clientX;
+        _mtStartTX = _mtTX;
+        document.getElementById("mobileTrack").style.transition = "none";
+        mobileTrackWrap.setPointerCapture(e.pointerId);
+      });
+      mobileTrackWrap.addEventListener("pointermove", (e) => {
+        if (!_mtDragging) return;
+        _mtTX = _mtStartTX + (e.clientX - _mtStartX);
+        document.getElementById("mobileTrack").style.transform = `translateX(${_mtTX}px)`;
+      });
+      function _mtEndDrag(e) {
+        if (!_mtDragging) return;
+        _mtDragging = false;
+        const moved = e.clientX - _mtStartX;
+        if (Math.abs(moved) > window.innerWidth * 0.15) {
+          centerMobile(_mtIdx + (moved < 0 ? 1 : -1));
+        } else {
+          centerMobile(_mtIdx);
+        }
+      }
+      mobileTrackWrap.addEventListener("pointerup", _mtEndDrag);
+      mobileTrackWrap.addEventListener("pointercancel", _mtEndDrag);
+      mobileTrackWrap.addEventListener("click", (e) => e.stopPropagation());
+
+      window.addEventListener("resize", () => {
+        if (spreadsOpen && isMobile()) { measureMobile(); centerMobile(_mtIdx, false); }
+      });
+
+      document.getElementById("sbBackdrop").addEventListener("click", closeSpreads);
+      document.getElementById("sbImage").addEventListener("click", (e) => e.stopPropagation());
+      document.getElementById("sbPrev").addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (sbIndex > 0) loadSbPage(sbIndex - 1);
+      });
+      document.getElementById("sbNext").addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (sbIndex < sbItems.length - 1) loadSbPage(sbIndex + 1);
+      });
+
+      function lockScroll() {
+        document.body.style.overflow = "hidden";
+        const nav = document.getElementById("mobileNav");
+        nav.classList.remove("nav-hidden", "nav-compact");
+        nav.classList.add("nav-x-mode");
+      }
+      function unlockScroll() {
+        document.body.style.overflow = "";
+        const nav = document.getElementById("mobileNav");
+        nav.classList.add("nav-animating");
+        nav.classList.remove("nav-x-mode");
+        setTimeout(() => nav.classList.remove("nav-animating"), 420);
+      }
+
+      document.getElementById("navCloseBtn").addEventListener("click", () => {
+        if (lightboxOpen)  closeLightbox();
+        else if (spreadsOpen)  closeSpreads();
+        else if (writingOpen)  closeWriting();
+      });
+
+      /* ═══════════════════════════════════════ KEYBOARD */
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (lightboxOpen)   closeLightbox();
+          else if (spreadsOpen)  closeSpreads();
+          else if (writingOpen)  closeWriting();
+        }
+        if ((e.key === "r" || e.key === "R") && !lightboxOpen && !spreadsOpen) {
+          rotationEnabled = !rotationEnabled;
+        }
+        if (spreadsOpen && !lightboxOpen) {
+          if (e.key === "ArrowLeft"  && sbIndex > 0)
+            isMobile() ? centerMobile(sbIndex - 1) : loadSbPage(sbIndex - 1);
+          if (e.key === "ArrowRight" && sbIndex < sbItems.length - 1)
+            isMobile() ? centerMobile(sbIndex + 1) : loadSbPage(sbIndex + 1);
+        }
+      });
+
+      /* ═══════════════════════════════════════ NAV EDGE FADE */
+      function updateNavFade() {
+        const ns = document.getElementById("navScroll");
+        if (!ns) return;
+        const atStart = ns.scrollLeft <= 2;
+        const atEnd   = ns.scrollLeft + ns.clientWidth >= ns.scrollWidth - 2;
+        const left  = atStart ? "#000 0"                    : "transparent 0, #000 20px";
+        const right = atEnd   ? "#000 100%"                 : "#000 calc(100% - 28px), transparent 100%";
+        const mask  = `linear-gradient(to right, ${left}, ${right})`;
+        ns.style.webkitMaskImage = mask;
+        ns.style.maskImage       = mask;
+      }
+      document.getElementById("navScroll").addEventListener("scroll", updateNavFade, { passive: true });
+      window.addEventListener("resize", updateNavFade);
+
+      /* ═══════════════════════════════════════ NAV AUTO-HIDE */
+      if (!reduceMotion) {
+        let _navLastY = 0, _navTicking = false;
+        window.addEventListener("scroll", () => {
+          if (_navTicking) return;
+          _navTicking = true;
+          requestAnimationFrame(() => {
+            const y = window.scrollY;
+            const nav = document.getElementById("mobileNav");
+            if (nav.classList.contains("nav-x-mode")) { _navLastY = y; _navTicking = false; return; }
+            if (y > _navLastY && y > 150) nav.classList.add("nav-compact");
+            else                           nav.classList.remove("nav-compact");
+            _navLastY = y;
+            _navTicking = false;
+          });
+        }, { passive: true });
+      }
+    </script>
+  </body>
+</html>
